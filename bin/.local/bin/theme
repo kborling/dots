@@ -54,8 +54,12 @@ if [ -f "$WALL_DIR/void-${T}.png" ]; then
 fi
 
 # 3. Emacs (if a daemon is up, and not called with --no-emacs)
-if [ -z "$NOEMACS" ] && command -v emacsclient >/dev/null 2>&1; then
-    emacsclient -e "(progn (mapc #'disable-theme custom-enabled-themes) (load-theme '${T} t))" >/dev/null 2>&1
+if [ -z "$NOEMACS" ]; then
+    EL="(progn (mapc #'disable-theme custom-enabled-themes) (load-theme '${T} t))"
+    # NEO Emacs (the default, server neomacs) and GNU Emacs, whichever run.
+    NEOCLIENT="$HOME/.local/bin/neomacsclient"
+    [ -x "$NEOCLIENT" ] && "$NEOCLIENT" -s neomacs -e "$EL" >/dev/null 2>&1
+    command -v emacsclient >/dev/null 2>&1 && emacsclient -e "$EL" >/dev/null 2>&1
 fi
 
 # 4. StumpWM mode-line / palette (if running)

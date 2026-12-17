@@ -135,8 +135,13 @@
   (run-or-raise "kitty" '(:class "kitty")))
 
 (defcommand kdb/emacs () ()
-  "Start Emacs or switch to it."
-  (run-or-raise "emacsclient -c -a=''" '(:class "Emacs")))
+  "Open NEO Emacs (neomacs) or switch to it; its daemon starts if it isn't up.
+Raised by instance: GNU Emacs's windows share the Emacs class."
+  (run-or-raise "$HOME/.local/bin/neomacsclient -s neomacs -c -n -a ''" '(:instance "neomacs")))
+
+(defcommand kdb/gnu-emacs () ()
+  "Open GNU Emacs or switch to it, starting its daemon if need be."
+  (run-or-raise "emacsclient -c -n -a ''" '(:instance "emacs")))
 
 (defcommand kdb/firefox () ()
   "Start Firefox or switch to it."
@@ -158,6 +163,7 @@
 (define-key *root-map* (kbd "C-c") "kdb/terminal")
 (define-key *root-map* (kbd "e")   "kdb/emacs")
 (define-key *root-map* (kbd "C-e") "kdb/emacs")
+(define-key *root-map* (kbd "E")   "kdb/gnu-emacs")
 (define-key *root-map* (kbd "o")   "kdb/firefox")
 (define-key *root-map* (kbd "C-o") "kdb/brave")
 (define-key *root-map* (kbd "/")   "kdb/dmenu")
@@ -315,4 +321,6 @@
                         (format nil ".local/share/wallpapers/void-~a.png" theme)
                         (user-homedir-pathname))))))
 
-(run-shell-command "emacs --daemon")
+;; NEO Emacs, under its own server name (as its config sets it); GNU Emacs
+;; starts on first use of C-t E.
+(run-shell-command "$HOME/.local/bin/neomacs --daemon=neomacs")
