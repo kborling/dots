@@ -75,12 +75,14 @@ Run this config's ERT suites and byte-compiling in `emacs --batch`, not in the u
 
 ### Web pages
 
-Where Emacs has WebKit (NEO Emacs on macOS; check `(featurep 'xwidget-internal)`), you can work a web page from elisp instead of Playwright. It is the user's own browser view, visible and signed in as they are, so act only on sites the task is about.
+Where Emacs has WebKit (NEO Emacs on macOS; check `(featurep 'xwidget-internal)`), you can work a web page from elisp, Playwright-style, for example to test a site the user runs locally. It is the user's own browser view, visible and signed in as they are, so act only on sites the task is about.
 
-- `(kdb-web-open URL ID)` opens it beside your session and waits for it to load.
-- `(kdb-web-snapshot)` returns the page as text: title, URL, headings, and each link, button and field numbered `[n]`.
-- `(kdb-web-click N)`, `(kdb-web-fill N TEXT)`, `(kdb-web-submit N)` act on a number from the snapshot, or a CSS selector. Take a new snapshot after the page changes: the numbers are per snapshot.
-- `(kdb-web-text)` or `(kdb-web-text SELECTOR)` reads visible text; `(kdb-web-wait TEXT-OR-SELECTOR)` waits for it; `(kdb-web-goto URL)`, `(kdb-web-back)`; `(kdb-web-js EXPR)` returns a JavaScript expression's value.
+- `(kdb-web-open URL ID)` opens it beside your session and waits for it to load (and for its requests to settle). Then `kdb-web-goto`, `kdb-web-back`, `kdb-web-reload`.
+- `(kdb-web-snapshot)` returns the page as text: title, URL, headings, and each link, button and field numbered `[n]` with its state. Take a new one after the page changes.
+- Elements: a snapshot number, a CSS selector, or `"text=Sign in"`, `"label=Email"`, `"placeholder=Search"`, `"role=button[name=\"Save\"]"`.
+- Actions wait until the element is there, visible and enabled: `kdb-web-click`, `-dblclick`, `-hover`, `-fill` (set at once), `-type` (key by key), `(kdb-web-press "Enter" EL)`, `-select`, `-check`, `-uncheck`, `-submit`.
+- Checks wait until true, else signal an error saying what is there: `(kdb-web-expect EL TEXT)`, `(kdb-web-expect-gone EL)`, `(kdb-web-expect-url REGEXP)`, `(kdb-web-wait TEXT)`.
+- What the page did since it loaded: `(kdb-web-errors)`, `(kdb-web-console)`, `(kdb-web-network)`, `(kdb-web-dialogs)`. `(kdb-web-text EL)` reads text, `(kdb-web-js EXPR)` evaluates JavaScript, `(kdb-web-screenshot)` saves a PNG of the page and returns its file (macOS, page showing).
 
 ### Sibling sessions
 
