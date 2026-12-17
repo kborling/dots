@@ -82,6 +82,7 @@ Where Emacs has WebKit (NEO Emacs on macOS; check `(featurep 'xwidget-internal)`
 - Elements: a snapshot number, a CSS selector, or `"text=Sign in"`, `"label=Email"`, `"placeholder=Search"`, `"role=button[name=\"Save\"]"`.
 - Actions wait until the element is there, visible and enabled: `kdb-web-click`, `-dblclick`, `-hover`, `-fill` (set at once), `-type` (key by key), `(kdb-web-press "Enter" EL)`, `-select`, `-check`, `-uncheck`, `-submit`.
 - Checks wait until true, else signal an error saying what is there: `(kdb-web-expect EL TEXT)`, `(kdb-web-expect-gone EL)`, `(kdb-web-expect-url REGEXP)`, `(kdb-web-wait TEXT)`.
+- Pages follow the Emacs theme, dark or light, whatever the system prefers. `(kdb-web-dark-mode t)` or `(kdb-web-dark-mode nil)` switches them, e.g. to test a site's own dark styles (`'site`) in both schemes.
 - `(kdb-web-inspect EL)` describes an element: its path in the page, box, attributes, computed styles and HTML.
 - What the page did since it loaded: `(kdb-web-errors)`, `(kdb-web-console)`, `(kdb-web-network)`, `(kdb-web-dialogs)`. `(kdb-web-text EL)` reads text, `(kdb-web-js EXPR)` evaluates JavaScript, `(kdb-web-screenshot)` saves a PNG of the page and returns its file (macOS, page showing).
 
