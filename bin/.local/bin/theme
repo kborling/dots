@@ -53,7 +53,14 @@ if [ -f "$WALL_DIR/void-${T}.png" ]; then
     feh --no-fehbg --bg-fill "$WALL_DIR/void-${T}.png" 2>/dev/null
 fi
 
-# 3. Emacs (if a daemon is up, and not called with --no-emacs)
+# 3. dunst — acme is the only light theme
+DUNST="dark"; [ "$T" = acme ] && DUNST="light"
+if [ -f "$CFG/dunst/dunstrc-$DUNST" ]; then
+    ln -sfn "dunstrc-$DUNST" "$CFG/dunst/dunstrc"
+    dunstctl reload >/dev/null 2>&1 || true
+fi
+
+# 3b. Emacs (if a daemon is up, and not called with --no-emacs)
 if [ -z "$NOEMACS" ]; then
     EL="(progn (mapc #'disable-theme custom-enabled-themes) (load-theme '${T} t))"
     # NEO Emacs (the default, server neomacs) and GNU Emacs, whichever run.
