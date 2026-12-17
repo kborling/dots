@@ -285,17 +285,27 @@ Raised by instance: GNU Emacs's windows share the Emacs class."
 ;; Slynk — connect from Emacs via SLY
 ;; ============================================================
 
-(ql:quickload :slynk)
+;; Guarded: Slynk failing to load (an SBCL upgraded under this saved image
+;; can't load its sb-cltl2) says so, instead of stopping the rest of this file.
+;; Its functions are looked up when called, so these read without it.
+(handler-case (ql:quickload :slynk :silent t)
+  (error (e) (message "Slynk didn't load: ~a" e)))
+
+(defun kdb/slynk (name &rest args)
+  "Call Slynk's function NAME with ARGS, or say it isn't loaded."
+  (if (find-package :slynk)
+      (progn (apply (find-symbol name :slynk) args) t)
+      (progn (echo "Slynk isn't loaded (see the message at startup).") nil)))
 
 (defcommand slynk-start () ()
   "Start Slynk server for SLY."
-  (slynk:create-server :port 4005 :dont-close t)
-  (echo "Slynk started on port 4005. M-x sly-connect RET localhost RET 4005"))
+  (when (kdb/slynk "CREATE-SERVER" :port 4005 :dont-close t)
+    (echo "Slynk started on port 4005. M-x sly-connect RET localhost RET 4005")))
 
 (defcommand slynk-stop () ()
   "Stop Slynk server."
-  (slynk:stop-server 4005)
-  (echo "Slynk stopped."))
+  (when (kdb/slynk "STOP-SERVER" 4005)
+    (echo "Slynk stopped.")))
 
 (define-key *root-map* (kbd "C-s") "slynk-start")
 
