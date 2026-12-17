@@ -75,7 +75,7 @@ Run this config's ERT suites and byte-compiling in `emacs --batch`, not in the u
 
 ### Web pages
 
-Where Emacs has WebKit (NEO Emacs on macOS; check `(featurep 'xwidget-internal)`), you can work a web page from elisp, Playwright-style, for example to test a site the user runs locally. It is the user's own browser view, visible and signed in as they are, so act only on sites the task is about.
+Where Emacs has WebKit (NEO Emacs on macOS, or on Linux built with webview; check `(featurep 'xwidget-internal)`), you can work a web page from elisp, Playwright-style, for example to test a site the user runs locally. It is the user's own browser view, visible and signed in as they are, so act only on sites the task is about.
 
 - `(kdb-web-open URL ID)` opens it beside your session and waits for it to load. Then `kdb-web-goto`, `kdb-web-back`, `kdb-web-reload`; `(kdb-web-wait-idle)` waits for its fetch/XHR requests to settle.
 - `(kdb-web-snapshot)` returns the page as text: title, URL, headings, and each link, button and field numbered `[n]` with its state. Take a new one after the page changes.
