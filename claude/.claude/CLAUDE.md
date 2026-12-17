@@ -73,6 +73,15 @@ In your reply, say what you closed and what you left open. A window that vanishe
 
 Run this config's ERT suites and byte-compiling in `emacs --batch`, not in the user's Emacs through emacsclient. The tests open and close tabs, kill buffers and start shells, which must not happen in the live session. To make a change live, load just the changed file into the user's Emacs with `(load FILE nil t)`. Don't reload `init.el` or `early-init.el` there. Loading doesn't replace a `defvar` or keymap that already exists: also set or `define-key` what changed. Never clear a buffer's local hooks with `kill-local-variable`, since other packages' hooks live there too. Remove only your own with `remove-hook`.
 
+### Web pages
+
+Where Emacs has WebKit (NEO Emacs on macOS; check `(featurep 'xwidget-internal)`), you can work a web page from elisp instead of Playwright. It is the user's own browser view, visible and signed in as they are, so act only on sites the task is about.
+
+- `(kdb-web-open URL ID)` opens it beside your session and waits for it to load.
+- `(kdb-web-snapshot)` returns the page as text: title, URL, headings, and each link, button and field numbered `[n]`.
+- `(kdb-web-click N)`, `(kdb-web-fill N TEXT)`, `(kdb-web-submit N)` act on a number from the snapshot, or a CSS selector. Take a new snapshot after the page changes: the numbers are per snapshot.
+- `(kdb-web-text)` or `(kdb-web-text SELECTOR)` reads visible text; `(kdb-web-wait TEXT-OR-SELECTOR)` waits for it; `(kdb-web-goto URL)`, `(kdb-web-back)`; `(kdb-web-js EXPR)` returns a JavaScript expression's value.
+
 ### Sibling sessions
 
 You can start sibling sessions and message them yourself, instead of asking the user to open one. Use this for parallel or follow-up work, for example "fix this in a worktree and tell me when CI is green".
