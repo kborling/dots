@@ -57,5 +57,25 @@ eval "$(ssh-agent -s)"
 # that (require :sb-cltl2) — e.g. slynk — can load at runtime.
 export SBCL_HOME=/usr/lib/sbcl
 
-exec stumpwm
+# A saved image can't load the libraries of an SBCL upgraded since it was
+# built.  So start one built with this SBCL: the installed one, or the one in
+# ~/stumpwm, rebuilt there (ours, no sudo) when neither is.  Else as before.
+# (CLX comes from ~/quicklisp/local-projects/clx: Quicklisp's doesn't build
+# with SBCL 2.6.10.)
+STUMPWM=stumpwm
+if [ -d "$HOME/stumpwm" ] && command -v sbcl >/dev/null 2>&1; then
+    want=$(sbcl --version 2>/dev/null)
+    for bin in "$(command -v stumpwm)" "$HOME/stumpwm/stumpwm"; do
+        if [ -x "$bin" ] && [ "$(env -u DISPLAY "$bin" --version 2>/dev/null | head -1)" = "$want" ]; then
+            STUMPWM=$bin; break
+        fi
+    done
+    if [ "$STUMPWM" = stumpwm ]; then
+        mkdir -p "$HOME/.cache"
+        (cd "$HOME/stumpwm" && rm -f stumpwm && make stumpwm) >"$HOME/.cache/stumpwm-build.log" 2>&1 \
+            && STUMPWM="$HOME/stumpwm/stumpwm"
+    fi
+fi
+
+exec "$STUMPWM"
 
