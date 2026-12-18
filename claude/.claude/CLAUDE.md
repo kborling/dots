@@ -77,16 +77,26 @@ Run this config's ERT suites and byte-compiling in `emacs --batch`, not in the u
 
 Where Emacs has WebKit (NEO Emacs on macOS, or on Linux built with webview; check `(featurep 'xwidget-internal)`), you can work a web page from elisp, Playwright-style, for example to test a site the user runs locally. It is the user's own browser view, visible and signed in as they are, so act only on sites the task is about.
 
-Use it for any web page instead of the Playwright MCP tools (`mcp__playwright__*`), to read a page as well as to test one. Use Playwright only where Emacs has no WebKit, for a screenshot on Linux (`kdb-web-screenshot` is macOS-only), or when the user asks for it.
+Use it for any web page instead of the Playwright MCP tools (`mcp__playwright__*`), to read a page as well as to test one. Use Playwright only where Emacs has no WebKit, or when the user asks for it.
 
-- `(kdb-web-open URL ID)` opens it beside your session and waits for it to load. Then `kdb-web-goto`, `kdb-web-back`, `kdb-web-reload`; `(kdb-web-wait-idle)` waits for its fetch/XHR requests to settle.
+Your page is yours: open it with your session id, and wrap every later call in `(kdb-web-with "ID" ...)` with that id, several calls in one form if you like. Without it a call acts on the last page anyone opened, which may be another session's.
+
+```elisp
+(kdb-web-open "http://localhost:3000" "ID")      ; opens beside you, waits; again later, it goes there in the same page
+(kdb-web-with "ID" (kdb-web-fill "label=Email" "a@b.c") (kdb-web-click "text=Sign in") (kdb-web-snapshot))
+```
+
+- Moving: `kdb-web-goto`, `kdb-web-back`, `kdb-web-forward`, `kdb-web-reload`, all waiting for the load; `(kdb-web-wait-idle)` waits for fetch/XHR requests to settle. `(kdb-web-close)` closes your page when you're done; `(kdb-web-pages)` lists the open pages and whose they are.
 - `(kdb-web-snapshot)` returns the page as text: title, URL, headings, and each link, button and field numbered `[n]` with its state. Take a new one after the page changes.
 - Elements: a snapshot number, a CSS selector, or `"text=Sign in"`, `"label=Email"`, `"placeholder=Search"`, `"role=button[name=\"Save\"]"`.
-- Actions wait until the element is there, visible and enabled: `kdb-web-click`, `-dblclick`, `-hover`, `-fill` (set at once), `-type` (key by key), `(kdb-web-press "Enter" EL)`, `-select`, `-check`, `-uncheck`, `-submit`.
+- Actions wait until the element is there, visible and enabled, and outline it briefly so the user sees what you touch: `kdb-web-click`, `-dblclick`, `-hover`, `-fill` (set at once), `-type` (key by key), `(kdb-web-press "Enter" EL)`, `-select`, `-check`, `-uncheck`, `-submit`.
 - Checks wait until true, else signal an error saying what is there: `(kdb-web-expect EL TEXT)`, `(kdb-web-expect-gone EL)`, `(kdb-web-expect-url REGEXP)`, `(kdb-web-wait TEXT)`.
+- Dialogs: a confirm or prompt your action sets off is accepted, and kept for `(kdb-web-dialogs)`. One the user sets off is said no to, and they're told.
+- A link or `window.open` meant for a new window opens in the same page: `kdb-web-back` returns.
 - Pages follow the Emacs theme, dark or light, whatever the system prefers. `(kdb-web-dark-mode t)` or `(kdb-web-dark-mode nil)` switches them, e.g. to test a site's own dark styles (`'site`) in both schemes.
-- `(kdb-web-inspect EL)` describes an element: its path in the page, box, attributes, computed styles and HTML.
-- What the page did since it loaded: `(kdb-web-errors)`, `(kdb-web-console)`, `(kdb-web-network)`, `(kdb-web-dialogs)`. `(kdb-web-text EL)` reads text, `(kdb-web-js EXPR)` evaluates JavaScript, `(kdb-web-screenshot)` saves a PNG of the page and returns its file (macOS, page showing).
+- `(kdb-web-inspect EL)` describes an element: its path in the page, box, attributes, computed styles and HTML. `(kdb-web-find TEXT)` finds text and scrolls to it.
+- What the page did since it loaded: `(kdb-web-errors)`, `(kdb-web-console)`, `(kdb-web-network)`, `(kdb-web-dialogs)`. `(kdb-web-text EL)` reads text, `(kdb-web-js EXPR)` evaluates JavaScript, `(kdb-web-screenshot)` saves a PNG of the page and returns its file; read it to see the page (the page must be showing; macOS, or X11 with maim).
+- Never type or fill the user's passwords or other secrets: when a page needs them, ask the user to enter them in the page.
 
 ### Sibling sessions
 
