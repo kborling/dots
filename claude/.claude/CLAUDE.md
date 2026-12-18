@@ -77,6 +77,8 @@ Run this config's ERT suites and byte-compiling in `emacs --batch`, not in the u
 
 Where Emacs has WebKit (NEO Emacs on macOS, or on Linux built with webview; check `(featurep 'xwidget-internal)`), you can work a web page from elisp, Playwright-style, for example to test a site the user runs locally. It is the user's own browser view, visible and signed in as they are, so act only on sites the task is about.
 
+Use it for any web page instead of the Playwright MCP tools (`mcp__playwright__*`), to read a page as well as to test one. Use Playwright only where Emacs has no WebKit, for a screenshot on Linux (`kdb-web-screenshot` is macOS-only), or when the user asks for it.
+
 - `(kdb-web-open URL ID)` opens it beside your session and waits for it to load. Then `kdb-web-goto`, `kdb-web-back`, `kdb-web-reload`; `(kdb-web-wait-idle)` waits for its fetch/XHR requests to settle.
 - `(kdb-web-snapshot)` returns the page as text: title, URL, headings, and each link, button and field numbered `[n]` with its state. Take a new one after the page changes.
 - Elements: a snapshot number, a CSS selector, or `"text=Sign in"`, `"label=Email"`, `"placeholder=Search"`, `"role=button[name=\"Save\"]"`.
