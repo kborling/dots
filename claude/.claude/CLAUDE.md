@@ -97,6 +97,7 @@ Your page is yours: open it with your session id, and wrap every later call in `
 - `(kdb-web-inspect EL)` describes an element: its path in the page, box, attributes, computed styles and HTML. `(kdb-web-find TEXT)` finds text and scrolls to it.
 - What the page did since it loaded: `(kdb-web-errors)`, `(kdb-web-console)`, `(kdb-web-network)`, `(kdb-web-dialogs)`. `(kdb-web-text EL)` reads text, `(kdb-web-js EXPR)` evaluates JavaScript, `(kdb-web-screenshot)` saves a PNG of the page and returns its file; read it to see the page (the page must be showing; macOS, or X11 with maim).
 - Never type or fill the user's passwords or other secrets: when a page needs them, ask the user to enter them in the page.
+- If a call fails with "stopped waiting, a key was pressed", the user is typing in Emacs: their keys come first. Try again shortly, and keep waits short (a page that doesn't answer holds them up).
 
 ### Sibling sessions
 
